@@ -26,6 +26,30 @@ from scipy.optimize import minimize
 mp.mp.dps = 60  # working precision 60 digits; report/verify 50 digits
 
 
+def round_fixed(x: mp.mpf, places: int) -> str:
+    """Round 60-digit mpf to exact fixed decimal places without Python float conversion."""
+    scale = mp.mpf(10) ** places
+    neg = x < 0
+    ax = abs(x)
+    scaled = int(mp.nint(ax * scale))
+    int_part, frac_part = divmod(scaled, 10 ** places)
+    sign = "-" if neg and scaled != 0 else ""
+    return f"{sign}{int_part}.{frac_part:0{places}d}"
+
+
+def round_sci_4sig(x: mp.mpf) -> str:
+    """Format positive mpf as 'a.bcd \\times 10^{-k}' matching Table 2 via pure mpmath."""
+    assert x > 0
+    exp = int(mp.floor(mp.log10(x)))
+    mant = x * (mp.mpf(10) ** (-exp))
+    m_scaled = int(mp.nint(mant * 1000))
+    if m_scaled == 10000:
+        m_scaled = 1000
+        exp += 1
+    d0, rem = divmod(m_scaled, 1000)
+    return f"{d0}.{rem:03d} \\times 10^{{{exp}}}"
+
+
 def fmt(x: mp.mpf, digits: int = 12) -> str:
     return mp.nstr(x, digits)
 
@@ -85,7 +109,7 @@ def part_a_high_precision() -> dict:
             "d": d,
             "factor_2m_over_d": f"{2 * m}/{d}",
             "S_CH_10dp": mp.nstr(expected, 10),
-            "S_CH_6dp": f"{float(expected):.6f}",
+            "S_CH_6dp": round_fixed(expected, 6),
             "S_CH_50dp": mp.nstr(expected, 50),
         })
 
@@ -104,12 +128,13 @@ def part_a_high_precision() -> dict:
             "r": row["r"],
             "tau_A": row["tau_A"],
             "tau_B": row["tau_B"],
-            "eta_A_pct": f"{float(100 * etaA):.2f}",
-            "eta_B_pct": f"{float(100 * etaB):.2f}",
+            "eta_A_pct": round_fixed(100 * etaA, 2),
+            "eta_B_pct": round_fixed(100 * etaB, 2),
             "concurrence": row["concurrence"],
-            "concurrence_6dp": f"{float(c_val):.6f}",
+            "concurrence_6dp": round_fixed(c_val, 6),
             "S_exact": row["S_exact"],
             "S_10sig": mp.nstr(s_val, 10),
+            "S_sci_4sig": round_sci_4sig(s_val),
         })
 
     # Proposition 5 constants
@@ -117,12 +142,14 @@ def part_a_high_precision() -> dict:
     J4_qubit_ub = mp.mpf(71) / 6 * s2
     J4_degen_ub = 6 + 6 * s2
     J4_gap = J4_Phi4 - J4_qubit_ub
+    J4_qubit_exact = 4 * (mp.sqrt(6) + mp.sqrt(3))
+    J4_exact_gap = J4_Phi4 - J4_qubit_exact
     assert abs(J4_Phi4 - parse_qsqrt2_str(cert["check6_prop5_J4_Phi4"])) < tol
     assert abs(J4_qubit_ub - parse_qsqrt2_str(cert["check6_prop5_qubit_ub"])) < tol
     assert abs(J4_gap - parse_qsqrt2_str(cert["check6_prop5_gap"])) < tol
-    assert J4_degen_ub < J4_qubit_ub < J4_Phi4
+    assert J4_degen_ub < J4_qubit_exact < J4_qubit_ub < J4_Phi4
 
-    # Verify Proposition 5 continuous inequality on 20001 points (sanity check only;
+    # Verify Proposition 5 continuous inequality on 1001 points (sanity check only;
     # algebraic proof is exact via (2 - t^2 + t^4/16)^2 - 4(1-t^2) = t^4(320-32t^2+t^4)/256 >= 0)
     for k in range(1001):
         t = mp.mpf(k) / 1000
@@ -134,23 +161,25 @@ def part_a_high_precision() -> dict:
         "dps_verified": 50,
         "constants": {
             "tau_crit_50dp": mp.nstr(tau_crit, 50),
-            "tau_crit_6dp": f"{float(tau_crit):.6f}",
+            "tau_crit_6dp": round_fixed(tau_crit, 6),
             "tau_sum_crit_50dp": mp.nstr(tau_sum_crit, 50),
-            "tau_sum_crit_6dp": f"{float(tau_sum_crit):.6f}",
+            "tau_sum_crit_6dp": round_fixed(tau_sum_crit, 6),
             "eta_sym_crit_50dp": mp.nstr(eta_sym_crit, 50),
-            "eta_sym_crit_pct_4dp": f"{float(100 * eta_sym_crit):.4f}",
+            "eta_sym_crit_pct_4dp": round_fixed(100 * eta_sym_crit, 4),
             "eta_one_sided_crit_50dp": mp.nstr(eta_one_sided_crit, 50),
-            "eta_one_sided_crit_pct_4dp": f"{float(100 * eta_one_sided_crit):.4f}",
-            "eta_eberhard_sym_pct_4dp": f"{float(100 * eta_eberhard_sym):.4f}",
-            "eta_eberhard_one_pct_4dp": f"{float(100 * eta_eberhard_one):.4f}",
+            "eta_one_sided_crit_pct_4dp": round_fixed(100 * eta_one_sided_crit, 4),
+            "eta_eberhard_sym_pct_4dp": round_fixed(100 * eta_eberhard_sym, 4),
+            "eta_eberhard_one_pct_4dp": round_fixed(100 * eta_eberhard_one, 4),
             "tsirelson_50dp": mp.nstr(tsirelson, 50),
-            "tsirelson_6dp": f"{float(tsirelson):.6f}",
+            "tsirelson_6dp": round_fixed(tsirelson, 6),
             "S_CH_even_50dp": mp.nstr(ch_even, 50),
-            "S_CH_even_6dp": f"{float(ch_even):.6f}",
-            "J4_Phi4_6dp": f"{float(J4_Phi4):.6f}",
-            "J4_qubit_ub_6dp": f"{float(J4_qubit_ub):.6f}",
-            "J4_degen_ub_6dp": f"{float(J4_degen_ub):.6f}",
-            "J4_gap_6dp": f"{float(J4_gap):.6f}",
+            "S_CH_even_6dp": round_fixed(ch_even, 6),
+            "J4_Phi4_6dp": round_fixed(J4_Phi4, 6),
+            "J4_qubit_ub_6dp": round_fixed(J4_qubit_ub, 6),
+            "J4_degen_ub_6dp": round_fixed(J4_degen_ub, 6),
+            "J4_gap_6dp": round_fixed(J4_gap, 6),
+            "J4_qubit_exact_6dp": round_fixed(J4_qubit_exact, 6),
+            "J4_exact_gap_6dp": round_fixed(J4_exact_gap, 6),
         },
         "mes_table_d2_to_d10": mes_table,
         "witness_table": witness_table,

@@ -3,7 +3,9 @@
     "constants": {
       "J4_Phi4_6dp": "16.970563",
       "J4_degen_ub_6dp": "14.485281",
+      "J4_exact_gap_6dp": "0.244401",
       "J4_gap_6dp": "0.235702",
+      "J4_qubit_exact_6dp": "16.726162",
       "J4_qubit_ub_6dp": "16.734860",
       "S_CH_even_50dp": "0.20710678118654752440084436210484903928483593768847",
       "S_CH_even_6dp": "0.207107",
@@ -90,6 +92,7 @@
       {
         "S_10sig": "0.005882352941",
         "S_exact": "1/170",
+        "S_sci_4sig": "5.882 \\times 10^{-3}",
         "concurrence": "8/17",
         "concurrence_6dp": "0.470588",
         "eta_A_pct": "80.00",
@@ -101,6 +104,7 @@
       {
         "S_10sig": "0.00162601626",
         "S_exact": "1/615",
+        "S_sci_4sig": "1.626 \\times 10^{-3}",
         "concurrence": "9/41",
         "concurrence_6dp": "0.219512",
         "eta_A_pct": "75.00",
@@ -112,6 +116,7 @@
       {
         "S_10sig": "0.0003204394598",
         "S_exact": "7/21845",
+        "S_sci_4sig": "3.204 \\times 10^{-4}",
         "concurrence": "32/257",
         "concurrence_6dp": "0.124514",
         "eta_A_pct": "71.43",
@@ -123,6 +128,7 @@
       {
         "S_10sig": "3.686409437e-5",
         "S_exact": "3/81380",
+        "S_sci_4sig": "3.686 \\times 10^{-5}",
         "concurrence": "25/313",
         "concurrence_6dp": "0.079872",
         "eta_A_pct": "68.97",
@@ -134,6 +140,7 @@
       {
         "S_10sig": "1.98000002e-8",
         "S_exact": "1/50505050",
+        "S_sci_4sig": "1.980 \\times 10^{-8}",
         "concurrence": "200/10001",
         "concurrence_6dp": "0.019998",
         "eta_A_pct": "67.11",
@@ -145,6 +152,7 @@
       {
         "S_10sig": "0.005882352941",
         "S_exact": "1/170",
+        "S_sci_4sig": "5.882 \\times 10^{-3}",
         "concurrence": "8/17",
         "concurrence_6dp": "0.470588",
         "eta_A_pct": "100.00",
@@ -156,6 +164,7 @@
       {
         "S_10sig": "3.686409437e-5",
         "S_exact": "3/81380",
+        "S_sci_4sig": "3.686 \\times 10^{-5}",
         "concurrence": "25/313",
         "concurrence_6dp": "0.079872",
         "eta_A_pct": "100.00",
@@ -167,6 +176,7 @@
       {
         "S_10sig": "0.00243902439",
         "S_exact": "1/410",
+        "S_sci_4sig": "2.439 \\times 10^{-3}",
         "concurrence": "9/41",
         "concurrence_6dp": "0.219512",
         "eta_A_pct": "83.33",

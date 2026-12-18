@@ -428,10 +428,52 @@ def verify_all():
     ]
     results["check4_rational_eberhard_witnesses"] = eberhard_witnesses
 
-    # 5. Exact check of PR-box and no-signaling boundary tau_A + tau_B = 3
-    for tA, tB in [(Fraction(3, 2), Fraction(3, 2)), (Fraction(2), Fraction(1)), (Fraction(5, 3), Fraction(4, 3))]:
-        S_pr = Fraction(3, 2) - (tA + tB) / 2
-        assert S_pr == 0
+    # 5. Exact exhaustive check over all 24 extreme points of the (2,2,2) no-signaling polytope
+    #    (16 deterministic vertices + 8 PR-box relabelings) across 8 pairs (tA, tB) with tA, tB >= 1 and tA + tB >= 3.
+    ns_vertices = []
+    # 16 deterministic vertices: a0, a1, b0, b1 in {0, 1}; P(0,0|x,y) = (1-ax)*(1-by), P_A(0|0)=1-a0, P_B(0|0)=1-b0
+    for a0 in (0, 1):
+        for a1 in (0, 1):
+            for b0 in (0, 1):
+                for b1 in (0, 1):
+                    p00 = Fraction((1 - a0) * (1 - b0))
+                    p01 = Fraction((1 - a0) * (1 - b1))
+                    p10 = Fraction((1 - a1) * (1 - b0))
+                    p11 = Fraction((1 - a1) * (1 - b1))
+                    ns_vertices.append((p00, p01, p10, p11, Fraction(1 - a0), Fraction(1 - b0)))
+    # 8 PR-box vertices: a XOR b = (x*y) XOR (r*x) XOR (s*y) XOR t for r,s,t in {0,1}
+    # Marginals are uniform 1/2; P(0,0|x,y) = 1/2 if (x*y ^ r*x ^ s*y ^ t) == 0 else 0
+    half_q = Fraction(1, 2)
+    for r_b in (0, 1):
+        for s_b in (0, 1):
+            for t_b in (0, 1):
+                p00 = half_q if (0 ^ 0 ^ 0 ^ t_b) == 0 else Fraction(0)
+                p01 = half_q if (0 ^ 0 ^ s_b ^ t_b) == 0 else Fraction(0)
+                p10 = half_q if (0 ^ r_b ^ 0 ^ t_b) == 0 else Fraction(0)
+                p11 = half_q if (1 ^ r_b ^ s_b ^ t_b) == 0 else Fraction(0)
+                ns_vertices.append((p00, p01, p10, p11, half_q, half_q))
+    assert len(ns_vertices) == 24
+    ns_tau_pairs = [
+        (Fraction(3, 2), Fraction(3, 2)),
+        (Fraction(2), Fraction(1)),
+        (Fraction(1), Fraction(2)),
+        (Fraction(5, 3), Fraction(4, 3)),
+        (Fraction(7, 4), Fraction(5, 4)),
+        (Fraction(2), Fraction(2)),
+        (Fraction(5, 2), Fraction(3, 2)),
+        (Fraction(3), Fraction(1)),
+    ]
+    ns_eval_count = 0
+    for tA, tB in ns_tau_pairs:
+        max_s = None
+        for p00, p01, p10, p11, pA0, pB0 in ns_vertices:
+            s_v = p00 + p01 + p10 - p11 - tA * pA0 - tB * pB0
+            assert s_v <= 0
+            if max_s is None or s_v > max_s:
+                max_s = s_v
+            ns_eval_count += 1
+        assert max_s == 0
+    results["check5_ns_polytope_vertex_evals"] = ns_eval_count
     results["check5_ns_boundary_verified"] = True
 
     # 6. Exact Q(sqrt(2)) verification of Proposition 5:

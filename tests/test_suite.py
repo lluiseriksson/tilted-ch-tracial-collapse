@@ -155,3 +155,31 @@ def test_lean_source_hygiene() -> None:
     for forbidden_tok in ("sorry", "admit", "native_decide"):
         assert re.search(rf"\b{forbidden_tok}\b", no_line) is None, f"Found {forbidden_tok}"
     assert re.search(r"^\s*axiom\s+", no_line, flags=re.MULTILINE) is None
+
+
+def test_parity_rejects_corrupted_table1_exact_expression() -> None:
+    """Deliberate negative control: tampering Table 1 exact Q(sqrt(2)) cell must fail parity."""
+    import check_tex_parity as ctp
+
+    tex = (REPO_ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
+    cert = json.loads((REPO_ROOT / "verify" / "exact_certificate.json").read_text(encoding="utf-8"))
+    hp_data = json.loads((REPO_ROOT / "verify" / "hp_summary.json").read_text(encoding="utf-8"))
+    lean_lines = len((REPO_ROOT / "lean" / "TiltedCH.lean").read_text(encoding="utf-8").splitlines())
+    corrupted = tex.replace(r"2(\sqrt{2}-1)/5", r"999(\sqrt{2}-1)/5", 1)
+    assert corrupted != tex
+    with pytest.raises(AssertionError):
+        ctp.verify_tex_content(corrupted, cert, hp_data, lean_lines)
+
+
+def test_parity_rejects_corrupted_table2_scientific_exponent() -> None:
+    """Deliberate negative control: tampering Table 2 approximate S exponent must fail parity."""
+    import check_tex_parity as ctp
+
+    tex = (REPO_ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
+    cert = json.loads((REPO_ROOT / "verify" / "exact_certificate.json").read_text(encoding="utf-8"))
+    hp_data = json.loads((REPO_ROOT / "verify" / "hp_summary.json").read_text(encoding="utf-8"))
+    lean_lines = len((REPO_ROOT / "lean" / "TiltedCH.lean").read_text(encoding="utf-8").splitlines())
+    corrupted = tex.replace(r"1.980 \times 10^{-8}", r"1.980 \times 10^{-9}", 1)
+    assert corrupted != tex
+    with pytest.raises(AssertionError):
+        ctp.verify_tex_content(corrupted, cert, hp_data, lean_lines)

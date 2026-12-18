@@ -199,11 +199,11 @@ def make_fig2() -> None:
 
     ax1.axvspan(float(tau_crit), 1.5, color="#FDEBD0", alpha=0.55, zorder=0)
     ax1.axvline(float(tau_crit), color="#1B4F72", linestyle=":", linewidth=1.2, zorder=2)
-    ax1.plot(taus, y_even, color="#1B4F72", linewidth=2.2, label=r"Even $d=2,4,6,\dots$ & all tracial $(\mathcal{M},\tau)$")
+    ax1.plot(taus, y_even, color="#1B4F72", linewidth=2.2, label=r"Even $d=2,4,6,\dots$ & $\sup$ over $\mathcal{Q}_{\mathrm{tr}}$")
     ax1.plot(taus, y_d7, color="#2E86C1", linewidth=1.3, linestyle="-.", label=r"$d=7$ (factor $6/7$)")
     ax1.plot(taus, y_d5, color="#5DADE2", linewidth=1.3, linestyle="--", label=r"$d=5$ (factor $4/5$)")
     ax1.plot(taus, y_d3, color="#85C1E9", linewidth=1.4, linestyle=":", label=r"$d=3$ (factor $2/3$)")
-    ax1.plot(taus, y_eb, color="#D35400", linewidth=1.9, linestyle="-", label=r"Non-MES family $|\psi_{r^2}\rangle$ (Theorem 4)")
+    ax1.plot(taus, y_eb, color="#D35400", linewidth=1.9, linestyle="-", label=r"Non-MES family $|\psi_{r^2}\rangle$ (grid env.)")
 
     ax1.annotate(
         r"$\tau_* = \frac{1}{2}+\frac{1}{\sqrt{2}}$" + "\n" + r"$\approx 1.2071$",

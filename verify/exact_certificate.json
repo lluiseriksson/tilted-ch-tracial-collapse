@@ -125,9 +125,10 @@
     }
   ],
   "check5_ns_boundary_verified": true,
+  "check5_ns_polytope_vertex_evals": 192,
   "check6_prop5_J4_Phi4": "(0 + 12*sqrt(2))",
   "check6_prop5_gap": "(0 + 1/6*sqrt(2))",
   "check6_prop5_qubit_ub": "(0 + 71/6*sqrt(2))",
   "check7_commutator_centrality_cases": 3,
-  "sha256": "7c476491e9a2767403641bc8ea3255db832cf5df12fbbc18f54b83525acbbed8"
+  "sha256": "75b051bbb9c7ce0a5d3b4d8457d301472b573681bdf0bf08a73ac830e7890051"
 }

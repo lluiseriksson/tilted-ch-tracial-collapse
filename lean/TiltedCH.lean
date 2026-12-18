@@ -285,20 +285,23 @@ theorem linear_comb_involution_sq {a b v0 v1 : R}
           rw [← AssocRing.add_assoc m1 m2 bb, AssocRing.add_comm (m1 ⊞ m2) bb]
     _ = (aa ⊞ bb) ⊞ (m1 ⊞ m2) := (AssocRing.add_assoc _ _ _).symm
 
-/-- Normal polar sign-flip vanishing on any tracial algebra:
-    if tau is additive and tracial, u*v + v*u = 0, and u_adj*u = p = u*u_adj,
-    then tau(p*v) = 0. -/
+/-- Normal polar sign-flip vanishing on any tracial algebra into any 2-cancellable
+    additive codomain G (instantiating directly to C, R, Q, or Z):
+    if tau : R -> G is additive and tracial, u*v + v*u = 0, and u_adj*u = p = u*u_adj,
+    then tau(p*v) = zeroG. -/
 theorem polar_sign_flip_tracial
-    (tau : R → Int)
-    (htau_add : ∀ x y : R, tau (x ⊞ y) = tau x + tau y)
-    (htau_zero : tau 𝟘 = 0)
+    {G : Type} (addG : G → G → G) (zeroG : G)
+    (htwo_cancel : ∀ g : G, addG g g = zeroG → g = zeroG)
+    (tau : R → G)
+    (htau_add : ∀ x y : R, tau (x ⊞ y) = addG (tau x) (tau y))
+    (htau_zero : tau 𝟘 = zeroG)
     (htau_tr : ∀ x y : R, tau (x ⊙ y) = tau (y ⊙ x))
     {u u_adj p v : R}
     (hanti : u ⊙ v ⊞ v ⊙ u = 𝟘)
     (hleft : u_adj ⊙ u = p)
     (hright : u ⊙ u_adj = p) :
-    tau (p ⊙ v) = 0 := by
-  have h1 : tau (u_adj ⊙ (u ⊙ v ⊞ v ⊙ u)) = 0 := by
+    tau (p ⊙ v) = zeroG := by
+  have h1 : tau (u_adj ⊙ (u ⊙ v ⊞ v ⊙ u)) = zeroG := by
     rw [hanti, mul_zero_r, htau_zero]
   rw [AssocRing.left_distrib, htau_add] at h1
   have hterm1 : tau (u_adj ⊙ (u ⊙ v)) = tau (p ⊙ v) := by
@@ -310,7 +313,7 @@ theorem polar_sign_flip_tracial
       _ = tau ((u ⊙ u_adj) ⊙ v) := by rw [← AssocRing.mul_assoc]
       _ = tau (p ⊙ v) := by rw [hright]
   rw [hterm1, hterm2] at h1
-  omega
+  exact htwo_cancel (tau (p ⊙ v)) h1
 
 end AssocRingLemmas
 

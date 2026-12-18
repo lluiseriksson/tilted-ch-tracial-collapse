@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
-Automated manuscript parity verifier: parses actual table cells and headline
-constants from paper/main.tex and checks digit-by-digit agreement against
-verify/exact_certificate.json and verify/hp_summary.json. Also enforces
-author spelling, zero forbidden dashes, and Lean line/theorem count parity.
+Automated manuscript parity verifier: parses EVERY column of Tables 1 and 2
+(including exact Q(sqrt(2)) expressions in Table 1 and scientific-notation
+approximations in Table 2) and context-anchored headline constants from
+paper/main.tex, checking digit-by-digit agreement against
+verify/exact_certificate.json and verify/hp_summary.json.
 """
 
 from __future__ import annotations
 
 import json
 import re
+from fractions import Fraction
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -39,10 +41,17 @@ def extract_table_rows(tex: str, label: str) -> list[list[str]]:
     return rows
 
 
-def main() -> None:
-    tex = TEX_PATH.read_text(encoding="utf-8")
-    cert = json.loads(CERT_PATH.read_text(encoding="utf-8"))
-    hp = json.loads(HP_PATH.read_text(encoding="utf-8"))["part_a_50digit_mpmath"]
+def expected_t1_exact_latex(d: int) -> str:
+    """Exact reduced LaTeX form of (floor(d/2)/d)*(sqrt(2)-1)."""
+    fr = Fraction(d // 2, d)
+    num, den = fr.numerator, fr.denominator
+    if num == 1:
+        return rf"(\sqrt{{2}}-1)/{den}"
+    return rf"{num}(\sqrt{{2}}-1)/{den}"
+
+
+def verify_tex_content(tex: str, cert: dict, hp_data: dict, lean_lines: int) -> tuple[int, int]:
+    hp = hp_data["part_a_50digit_mpmath"]
     consts = hp["constants"]
 
     # 1. Single documentclass + canonical author + zero accented Lluis
@@ -60,59 +69,78 @@ def main() -> None:
     assert "axiom-free" not in tex.lower()
     assert "no axioms" not in tex.lower()
 
-    # 4. SHA-256 and Lean line count parity
+    # 4. Canonical payload SHA-256 and Lean line count parity
     assert cert["sha256"] in tex, "CERT_SHA256 missing or mismatched in main.tex"
-    lean_lines = len(LEAN_PATH.read_text(encoding="utf-8").splitlines())
     assert f"{lean_lines} lines" in tex, f"Expected Lean line count '{lean_lines} lines' in main.tex"
 
-    # 5. Headline decimal constants parity against 50-digit mpmath summary
-    for key in (
-        "tau_crit_6dp",
-        "eta_sym_crit_pct_4dp",
-        "eta_one_sided_crit_pct_4dp",
-        "eta_eberhard_sym_pct_4dp",
-        "J4_Phi4_6dp",
-        "J4_qubit_ub_6dp",
-        "J4_degen_ub_6dp",
-        "J4_gap_6dp",
-    ):
-        val = consts[key]
-        assert val in tex, f"Constant {key}={val} missing from main.tex"
+    # 5. Context-anchored headline constant checks
+    anchored_patterns = [
+        (r"\\tau_\* := \\frac\{1\}\{\\sqrt\{2\}\} \+ \\frac\{1\}\{2\} \\approx " + re.escape(consts["tau_crit_6dp"])),
+        (r"2\(\\sqrt\{2\}-1\) \\approx " + re.escape(consts["eta_sym_crit_pct_4dp"]) + r"\\%"),
+        (r"1/\\sqrt\{2\} \\approx " + re.escape(consts["eta_one_sided_crit_pct_4dp"]) + r"\\%"),
+        (r"12\\sqrt\{2\} \\approx " + re.escape(consts["J4_Phi4_6dp"])),
+        (r"\\frac\{71\}\{6\}\\sqrt\{2\} \\approx " + re.escape(consts["J4_qubit_ub_6dp"])),
+        (r"6 \+ 6\\sqrt\{2\} \\approx " + re.escape(consts["J4_degen_ub_6dp"])),
+        (r"\\frac\{1\}\{6\}\\sqrt\{2\} \\approx " + re.escape(consts["J4_gap_6dp"])),
+        (r"4\(\\sqrt\{6\} \+ \\sqrt\{3\}\) \\approx " + re.escape(consts["J4_qubit_exact_6dp"])),
+    ]
+    for pat in anchored_patterns:
+        assert re.search(pat, tex) is not None, f"Context-anchored constant pattern not found: {pat}"
 
-    # 6. Parse Table 1 (tab:mes_dim) cell by cell
+    # 6. Parse Table 1 (tab:mes_dim) — ALL 5 columns!
     t1_rows = extract_table_rows(tex, "tab:mes_dim")
     expected_t1 = hp["mes_table_d2_to_d10"]
     assert len(t1_rows) == len(expected_t1) == 9
     for row_cells, exp in zip(t1_rows, expected_t1):
-        d_str = row_cells[0].strip("$")
-        fac_str = row_cells[1].strip("$")
-        dec_str = row_cells[3].strip("$")
-        crit_str = row_cells[4].strip("$")
-        assert int(d_str) == exp["d"]
+        assert len(row_cells) == 5
+        d_str = row_cells[0].strip("$").strip()
+        fac_str = row_cells[1].strip("$").strip()
+        exact_str = row_cells[2].strip("$").replace(" ", "")
+        dec_str = row_cells[3].strip("$").strip()
+        crit_str = row_cells[4].strip("$").strip()
+        d_val = int(d_str)
+        assert d_val == exp["d"]
         assert fac_str == exp["factor_2m_over_d"]
+        assert exact_str == expected_t1_exact_latex(d_val), (
+            f"Table 1 exact expr mismatch for d={d_val}: got {exact_str!r}, expected {expected_t1_exact_latex(d_val)!r}"
+        )
         assert dec_str == exp["S_CH_6dp"]
         assert crit_str == "0"
 
-    # 7. Parse Table 2 (tab:witnesses) cell by cell
+    # 7. Parse Table 2 (tab:witnesses) — ALL 7 columns!
     t2_rows = extract_table_rows(tex, "tab:witnesses")
     expected_t2 = hp["witness_table"]
     assert len(t2_rows) == len(expected_t2) == 8
     for row_cells, exp in zip(t2_rows, expected_t2):
+        assert len(row_cells) == 7
         tau_cell = row_cells[0].strip("$").replace(" ", "")
         eta_cell = row_cells[1].strip("$").replace(" ", "").replace(r"\%", "")
-        r_cell = row_cells[2].strip("$")
-        c_ex_cell = row_cells[3].strip("$")
-        c_dec_cell = row_cells[4].strip("$")
-        s_ex_cell = row_cells[5].strip("$")
+        r_cell = row_cells[2].strip("$").strip()
+        c_ex_cell = row_cells[3].strip("$").strip()
+        c_dec_cell = row_cells[4].strip("$").strip()
+        s_ex_cell = row_cells[5].strip("$").strip()
+        s_sci_cell = re.sub(r"\s+", " ", row_cells[6].strip("$").strip())
         assert tau_cell == f"({exp['tau_A']},{exp['tau_B']})", f"Mismatch {tau_cell}"
         assert eta_cell == f"({exp['eta_A_pct']},{exp['eta_B_pct']})", f"Mismatch {eta_cell}"
         assert r_cell == exp["r"]
         assert c_ex_cell == exp["concurrence"]
         assert c_dec_cell == exp["concurrence_6dp"]
         assert s_ex_cell == exp["S_exact"]
+        assert s_sci_cell == exp["S_sci_4sig"], (
+            f"Table 2 approx S mismatch for r={exp['r']}: got {s_sci_cell!r}, expected {exp['S_sci_4sig']!r}"
+        )
 
+    return len(t1_rows), len(t2_rows)
+
+
+def main() -> None:
+    tex = TEX_PATH.read_text(encoding="utf-8")
+    cert = json.loads(CERT_PATH.read_text(encoding="utf-8"))
+    hp_data = json.loads(HP_PATH.read_text(encoding="utf-8"))
+    lean_lines = len(LEAN_PATH.read_text(encoding="utf-8").splitlines())
+    n1, n2 = verify_tex_content(tex, cert, hp_data, lean_lines)
     print("TEX_PARITY_ALL_PASS")
-    print(f"Verified Table 1 ({len(t1_rows)} rows), Table 2 ({len(t2_rows)} rows), 8 headline constants, SHA-256, Lean {lean_lines} lines.")
+    print(f"Verified Table 1 ({n1} rows x 5 cols), Table 2 ({n2} rows x 7 cols), 8 anchored constants, SHA-256, Lean {lean_lines} lines.")
 
 
 if __name__ == "__main__":
