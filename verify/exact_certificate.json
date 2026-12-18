@@ -1,0 +1,133 @@
+{
+  "check1_deterministic_identity_vertices": 112,
+  "check2_4param_averaging_cases": 625,
+  "check3_all_dimension_mes_d2_to_d10": [
+    {
+      "S_CH_exact": "(-1/2 + 1/2*sqrt(2))",
+      "S_crit_exact": "(0 + 0*sqrt(2))",
+      "d": 2,
+      "even_blocks": 1,
+      "odd_remainder": 0
+    },
+    {
+      "S_CH_exact": "(-1/3 + 1/3*sqrt(2))",
+      "S_crit_exact": "(0 + 0*sqrt(2))",
+      "d": 3,
+      "even_blocks": 1,
+      "odd_remainder": 1
+    },
+    {
+      "S_CH_exact": "(-1/2 + 1/2*sqrt(2))",
+      "S_crit_exact": "(0 + 0*sqrt(2))",
+      "d": 4,
+      "even_blocks": 2,
+      "odd_remainder": 0
+    },
+    {
+      "S_CH_exact": "(-2/5 + 2/5*sqrt(2))",
+      "S_crit_exact": "(0 + 0*sqrt(2))",
+      "d": 5,
+      "even_blocks": 2,
+      "odd_remainder": 1
+    },
+    {
+      "S_CH_exact": "(-1/2 + 1/2*sqrt(2))",
+      "S_crit_exact": "(0 + 0*sqrt(2))",
+      "d": 6,
+      "even_blocks": 3,
+      "odd_remainder": 0
+    },
+    {
+      "S_CH_exact": "(-3/7 + 3/7*sqrt(2))",
+      "S_crit_exact": "(0 + 0*sqrt(2))",
+      "d": 7,
+      "even_blocks": 3,
+      "odd_remainder": 1
+    },
+    {
+      "S_CH_exact": "(-1/2 + 1/2*sqrt(2))",
+      "S_crit_exact": "(0 + 0*sqrt(2))",
+      "d": 8,
+      "even_blocks": 4,
+      "odd_remainder": 0
+    },
+    {
+      "S_CH_exact": "(-4/9 + 4/9*sqrt(2))",
+      "S_crit_exact": "(0 + 0*sqrt(2))",
+      "d": 9,
+      "even_blocks": 4,
+      "odd_remainder": 1
+    },
+    {
+      "S_CH_exact": "(-1/2 + 1/2*sqrt(2))",
+      "S_crit_exact": "(0 + 0*sqrt(2))",
+      "d": 10,
+      "even_blocks": 5,
+      "odd_remainder": 0
+    }
+  ],
+  "check4_rational_eberhard_witnesses": [
+    {
+      "S_exact": "1/170",
+      "concurrence": "8/17",
+      "r": "1/2",
+      "tau_A": "5/4",
+      "tau_B": "5/4"
+    },
+    {
+      "S_exact": "1/615",
+      "concurrence": "9/41",
+      "r": "1/3",
+      "tau_A": "4/3",
+      "tau_B": "4/3"
+    },
+    {
+      "S_exact": "7/21845",
+      "concurrence": "32/257",
+      "r": "1/4",
+      "tau_A": "7/5",
+      "tau_B": "7/5"
+    },
+    {
+      "S_exact": "3/81380",
+      "concurrence": "25/313",
+      "r": "1/5",
+      "tau_A": "29/20",
+      "tau_B": "29/20"
+    },
+    {
+      "S_exact": "1/50505050",
+      "concurrence": "200/10001",
+      "r": "1/10",
+      "tau_A": "149/100",
+      "tau_B": "149/100"
+    },
+    {
+      "S_exact": "1/170",
+      "concurrence": "8/17",
+      "r": "1/2",
+      "tau_A": "3/2",
+      "tau_B": "1"
+    },
+    {
+      "S_exact": "3/81380",
+      "concurrence": "25/313",
+      "r": "1/5",
+      "tau_A": "19/10",
+      "tau_B": "1"
+    },
+    {
+      "S_exact": "1/410",
+      "concurrence": "9/41",
+      "r": "1/3",
+      "tau_A": "7/5",
+      "tau_B": "6/5"
+    }
+  ],
+  "check5_ns_boundary_verified": true,
+  "check6_prop5_J4_Phi4": "(0 + 12*sqrt(2))",
+  "check6_prop5_gap": "(0 + 1/6*sqrt(2))",
+  "check6_prop5_qubit_ub": "(0 + 71/6*sqrt(2))",
+  "check7_commutator_centrality_cases": 3,
+  "sha256": "7c476491e9a2767403641bc8ea3255db832cf5df12fbbc18f54b83525acbbed8"
+}

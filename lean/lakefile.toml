@@ -1,0 +1,7 @@
+name = "TiltedCH"
+version = "0.1.0"
+defaultTargets = ["TiltedCH"]
+
+[[lean_lib]]
+name = "TiltedCH"
+moreLeanArgs = ["-DwarningAsError=true"]
